@@ -183,7 +183,7 @@ export default function LiveTradingViewChart({
   const [showFibOte, setShowFibOte] = useState<boolean>(true);
   const [showExecutionLines, setShowExecutionLines] = useState<boolean>(true);
   const [showRsi, setShowRsi] = useState<boolean>(true);
-  const [darkChart, setDarkChart] = useState<boolean>(false);
+  const [darkChart, setDarkChart] = useState<boolean>(true);
   const [divergences, setDivergences] = useState<DivergenceInfo[]>([]);
 
   // Manual interactive levels
@@ -249,12 +249,12 @@ export default function LiveTradingViewChart({
 
     const container = chartContainerRef.current;
 
-    // Comfortable Slate-Gray workstation canvas by default, or Institutional Dark Slate when toggled
-    const chartBg = darkChart ? "#0F172A" : "#F1F4F8";
-    const chartText = darkChart ? "#CBD5E1" : "#334155";
-    const gridColor = darkChart ? "rgba(51, 65, 85, 0.45)" : "rgba(148, 163, 184, 0.28)";
-    const borderColor = darkChart ? "rgba(71, 85, 105, 0.6)" : "rgba(148, 163, 184, 0.45)";
-    const rsiBg = darkChart ? "#111C33" : "#E8ECF2";
+    // Obsidian Institutional Chart Canvas by default, or Alpine Slate when toggled
+    const chartBg = darkChart ? "#0B0E11" : "#F1F4F8";
+    const chartText = darkChart ? "#94A3B8" : "#334155";
+    const gridColor = darkChart ? "rgba(255, 255, 255, 0.045)" : "rgba(148, 163, 184, 0.28)";
+    const borderColor = darkChart ? "rgba(255, 255, 255, 0.09)" : "rgba(148, 163, 184, 0.45)";
+    const rsiBg = darkChart ? "#0D1117" : "#E8ECF2";
 
     const chart: any = createChart(container, {
       width: container.clientWidth,
@@ -281,11 +281,11 @@ export default function LiveTradingViewChart({
     });
 
     const candleSeries = chart.addSeries(CandlestickSeries, {
-      upColor: "#059669",
-      downColor: "#dc2626",
+      upColor: "#10B981",
+      downColor: "#F43F5E",
       borderVisible: false,
-      wickUpColor: "#059669",
-      wickDownColor: "#dc2626",
+      wickUpColor: "#10B981",
+      wickDownColor: "#F43F5E",
     });
 
     chartRef.current = chart;

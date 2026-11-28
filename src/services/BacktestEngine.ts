@@ -173,7 +173,7 @@ export class BacktestEngine {
       // 4. Walk forward through subsequent bars to test outcome
       let outcome: SimulatedTrade["outcome"] = "EXPIRED";
       let exitPrice = entryPrice;
-      let exitTimestamp = currentCandle.time;
+      let exitTimestamp = currentCandle.timestamp;
       let realizedR = 0;
       let barsHeld = 0;
 
@@ -188,21 +188,21 @@ export class BacktestEngine {
           if (bar.low <= stopLoss) {
             outcome = "LOSS_SL";
             exitPrice = stopLoss;
-            exitTimestamp = bar.time;
+            exitTimestamp = bar.timestamp;
             realizedR = -1.0;
             break;
           }
           if (bar.high >= tp2) {
             outcome = "WIN_TP2";
             exitPrice = tp2;
-            exitTimestamp = bar.time;
+            exitTimestamp = bar.timestamp;
             realizedR = rMultiplier2;
             break;
           }
           if (bar.high >= tp1) {
             outcome = "WIN_TP1";
             exitPrice = tp1;
-            exitTimestamp = bar.time;
+            exitTimestamp = bar.timestamp;
             realizedR = rMultiplier1;
             break;
           }
@@ -211,21 +211,21 @@ export class BacktestEngine {
           if (bar.high >= stopLoss) {
             outcome = "LOSS_SL";
             exitPrice = stopLoss;
-            exitTimestamp = bar.time;
+            exitTimestamp = bar.timestamp;
             realizedR = -1.0;
             break;
           }
           if (bar.low <= tp2) {
             outcome = "WIN_TP2";
             exitPrice = tp2;
-            exitTimestamp = bar.time;
+            exitTimestamp = bar.timestamp;
             realizedR = rMultiplier2;
             break;
           }
           if (bar.low <= tp1) {
             outcome = "WIN_TP1";
             exitPrice = tp1;
-            exitTimestamp = bar.time;
+            exitTimestamp = bar.timestamp;
             realizedR = rMultiplier1;
             break;
           }
@@ -235,7 +235,7 @@ export class BacktestEngine {
       if (outcome === "EXPIRED") {
         const lastBar = candles[maxLookforward];
         exitPrice = lastBar.close;
-        exitTimestamp = lastBar.time;
+        exitTimestamp = lastBar.timestamp;
         const pts = direction === "BUY" ? exitPrice - entryPrice : entryPrice - exitPrice;
         realizedR = Math.round((pts / riskDist) * 10) / 10;
       }
@@ -244,7 +244,7 @@ export class BacktestEngine {
         id: `sim-${i}-${direction}`,
         tradeNumber: trades.length + 1,
         entryIndex: i,
-        entryTimestamp: currentCandle.time,
+        entryTimestamp: currentCandle.timestamp,
         exitTimestamp,
         direction,
         setupType,
@@ -301,7 +301,7 @@ export class BacktestEngine {
     let maxLossStreak = 0;
 
     const equityCurve: BacktestResults["equityCurve"] = [
-      { tradeNum: 0, cumulativeR: 0, timestamp: candles[0].time },
+      { tradeNum: 0, cumulativeR: 0, timestamp: candles[0].timestamp },
     ];
 
     trades.forEach((t) => {

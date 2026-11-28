@@ -28,6 +28,12 @@ import {
   History,
   Sliders,
   BarChart3,
+  Moon,
+  Sun,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Command,
+  BookMarked,
 } from "lucide-react";
 import { SYNTHETIC_SYMBOLS, SyntheticSymbol, MarketClassType } from "./data/symbols";
 import {
@@ -62,6 +68,8 @@ import { VisionReportView } from "./components/VisionReportView";
 import { PriceActionAlertBanner } from "./components/PriceActionAlertDrawer";
 import { priceActionAlertEngine } from "./services/PriceActionAlertEngine";
 import { BacktestSimulatorPanel } from "./components/BacktestSimulatorPanel";
+import { SymbolCommandPalette } from "./components/SymbolCommandPalette";
+import { LiveTickerTape } from "./components/LiveTickerTape";
 import { MarketDataProvider } from "./context/MarketDataContext";
 import { useFirebase } from "./contexts/FirebaseContext";
 import { cacheChartStateToSW } from "./lib/usePWAInstall";
@@ -278,6 +286,34 @@ function QuantWorkstation({
     "analyzer" | "calculator" | "journal" | "databases"
   >("analyzer");
   const [chatSidebarOpen, setChatSidebarOpen] = useState(false);
+  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [themeMode, setThemeMode] = useState<"obsidian" | "light">(() => {
+    if (typeof window !== "undefined") {
+      return (localStorage.getItem("quant_smc_theme") as "obsidian" | "light") || "obsidian";
+    }
+    return "obsidian";
+  });
+
+  useEffect(() => {
+    if (typeof document !== "undefined") {
+      document.documentElement.classList.toggle("theme-light", themeMode === "light");
+    }
+    try {
+      localStorage.setItem("quant_smc_theme", themeMode);
+    } catch {}
+  }, [themeMode]);
+
+  useEffect(() => {
+    const handleGlobalKeys = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setIsCommandPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handleGlobalKeys);
+    return () => window.removeEventListener("keydown", handleGlobalKeys);
+  }, []);
 
   // Selection state
   const [marketClassFilter, setMarketClassFilter] = useState<
@@ -1154,7 +1190,7 @@ function QuantWorkstation({
 
       {/* INSTITUTIONAL TOP NAVIGATION BAR */}
       <header className="sticky top-0 z-40 border-b border-slate-300/80 bg-[#ECEFF4]/95 backdrop-blur-md">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div className="max-w-[1640px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -1240,6 +1276,20 @@ function QuantWorkstation({
           </nav>
 
           <div className="flex items-center gap-2">
+            {/* Theme Toggle (Obsidian Dark / Alpine Light) */}
+            <button
+              type="button"
+              onClick={() => setThemeMode((prev) => (prev === "obsidian" ? "light" : "obsidian"))}
+              title={themeMode === "obsidian" ? "Switch to Alpine Light Theme" : "Switch to Obsidian Dark Theme"}
+              className="p-2 rounded-lg text-xs font-medium text-slate-700 hover:text-slate-900 hover:bg-[#DFE4EB] border border-slate-300 transition-colors cursor-pointer"
+            >
+              {themeMode === "obsidian" ? (
+                <Sun className="h-3.5 w-3.5 text-amber-400" />
+              ) : (
+                <Moon className="h-3.5 w-3.5 text-slate-700" />
+              )}
+            </button>
+
             {firebaseUser ? (
               <button
                 type="button"
@@ -1279,9 +1329,18 @@ function QuantWorkstation({
         </div>
       </header>
 
+      {/* LIVE MULTI-ASSET TICKER TAPE + CTRL+K COMMAND LAUNCHER */}
+      <LiveTickerTape
+        activeSymbol={symbol}
+        latestCandle={latestCandle}
+        quantEvaluation={liveQuantEvaluation}
+        onSelectSymbol={(sym) => setSymbol(sym)}
+        onOpenCommandPalette={() => setIsCommandPaletteOpen(true)}
+      />
+
       {/* LIVE MARKET INGESTION TELEMETRY STRIP */}
-      <div className="bg-[#E8EDF3] border-b border-slate-300 px-4 sm:px-6 lg:px-8 py-2">
-        <div className="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
+      <div className="bg-[#E8EDF3] border-b border-slate-300 px-4 sm:px-6 lg:px-8 py-1.5">
+        <div className="max-w-[1640px] mx-auto flex flex-wrap items-center justify-between gap-3 text-xs font-mono">
           <div className="flex flex-wrap items-center gap-3 text-slate-700">
             <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-800">
               <span
@@ -1333,7 +1392,7 @@ function QuantWorkstation({
       </div>
 
       {/* MAIN WORKSPACE CONTENT */}
-      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+      <main className="flex-1 max-w-[1640px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-5">
         {/* ==========================================
             TAB 1: MULTI-ASSET QUANT TERMINAL
         ========================================== */}
@@ -1344,19 +1403,29 @@ function QuantWorkstation({
               <div className="text-xs font-mono font-bold text-slate-900">
                 {symbol.ticker} · {timeframe} · {tradingStyle === "SCALP" ? "SCALP" : "NORMAL"}
               </div>
-              <button
-                type="button"
-                onClick={() => setMobileControlsOpen((v) => !v)}
-                className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-              >
-                <Sliders className="h-3.5 w-3.5" />
-                <span>{mobileControlsOpen ? "Hide Controls" : "Market & Style"}</span>
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setIsCommandPaletteOpen(true)}
+                  className="px-2.5 py-1.5 rounded-lg bg-[#E8ECF2] border border-slate-300 text-xs font-semibold flex items-center gap-1 cursor-pointer"
+                >
+                  <Search className="h-3.5 w-3.5 text-emerald-600" />
+                  <span>Switch</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMobileControlsOpen((v) => !v)}
+                  className="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Sliders className="h-3.5 w-3.5" />
+                  <span>{mobileControlsOpen ? "Hide" : "Controls"}</span>
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {/* LEFT SIDEBAR: INSTRUMENT & VISION SCANNER */}
-            <div className={`lg:col-span-4 space-y-5 ${mobileControlsOpen ? "block" : "hidden lg:block"}`}>
+            <div className={`lg:col-span-4 space-y-5 ${isSidebarCollapsed ? "hidden" : mobileControlsOpen ? "block" : "hidden lg:block"}`}>
               {/* 1. Instrument & Timeframe Configuration */}
               <div className="bg-[#F1F4F8] border border-slate-300/80 rounded-xl p-5 shadow-2xs space-y-4">
                 <div className="flex items-center justify-between border-b border-slate-300/60 pb-3">
@@ -1851,9 +1920,22 @@ function QuantWorkstation({
             </div>
 
             {/* RIGHT MAIN WORKSPACE: UNIFIED LIVE CHART + 5-MODULE QUANT ENGINE + HYBRID AI REPORT */}
-            <div className="lg:col-span-8 space-y-5">
+            <div className={`${isSidebarCollapsed ? "lg:col-span-12" : "lg:col-span-8"} space-y-5 transition-all`}>
               {/* Workspace Mode Navigation */}
-              <div className="bg-[#F1F4F8] border border-slate-300 rounded-xl p-1.5 flex flex-wrap items-center gap-1">
+              <div className="bg-[#F1F4F8] border border-slate-300 rounded-xl p-1.5 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => setIsSidebarCollapsed((prev) => !prev)}
+                  title={isSidebarCollapsed ? "Show Left Controls Sidebar" : "Expand Chart Fullscreen (Hide Sidebar)"}
+                  className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-2 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-[#DFE4EB] transition-colors cursor-pointer"
+                >
+                  {isSidebarCollapsed ? (
+                    <PanelLeftOpen className="h-3.5 w-3.5 text-emerald-600" />
+                  ) : (
+                    <PanelLeftClose className="h-3.5 w-3.5" />
+                  )}
+                </button>
                 <button
                   type="button"
                   onClick={() => setAnalyzerSubTab("quant_engine")}
@@ -1925,6 +2007,16 @@ function QuantWorkstation({
                     <span>Chart Markup</span>
                   </button>
                 )}
+                </div>
+
+                {/* Scholar Canon Indicator */}
+                <div
+                  title="AI Engine grounded in Mark Douglas (Trading in the Zone), Munehisa Homma (Sakata 5 Methods), Steve Nison, Goichi Hosoda (Ichimoku), Al Brooks, Anna Coulling, Kathy Lien & Jesse Livermore"
+                  className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-300 text-[10px] font-mono font-semibold text-emerald-700 mr-1"
+                >
+                  <BookMarked className="h-3 w-3 text-emerald-600" />
+                  <span>8-Book Scholar Canon Active</span>
+                </div>
               </div>
 
               {/* UNIFIED WORKSPACE: LIVE INTERACTIVE SMC CHART + 5-MODULE QUANT ENGINE */}
@@ -2466,6 +2558,14 @@ function QuantWorkstation({
           onSave={handleQuickNoteSave}
         />
       )}
+
+      {/* CTRL+K QUICK SYMBOL SWITCHER COMMAND PALETTE */}
+      <SymbolCommandPalette
+        isOpen={isCommandPaletteOpen}
+        onClose={() => setIsCommandPaletteOpen(false)}
+        activeSymbol={symbol}
+        onSelectSymbol={(sym) => setSymbol(sym)}
+      />
     </div>
   );
 }
