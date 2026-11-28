@@ -27,6 +27,7 @@ import {
   Cloud,
   History,
   Sliders,
+  BarChart3,
 } from "lucide-react";
 import { SYNTHETIC_SYMBOLS, SyntheticSymbol, MarketClassType } from "./data/symbols";
 import {
@@ -60,6 +61,7 @@ import { QuantAnalyzerPanel } from "./components/QuantAnalyzerPanel";
 import { VisionReportView } from "./components/VisionReportView";
 import { PriceActionAlertBanner } from "./components/PriceActionAlertDrawer";
 import { priceActionAlertEngine } from "./services/PriceActionAlertEngine";
+import { BacktestSimulatorPanel } from "./components/BacktestSimulatorPanel";
 import { MarketDataProvider } from "./context/MarketDataContext";
 import { useFirebase } from "./contexts/FirebaseContext";
 import { cacheChartStateToSW } from "./lib/usePWAInstall";
@@ -385,7 +387,7 @@ function QuantWorkstation({
   const [analysisProgress, setAnalysisProgress] = useState<string>("");
   const [analysisResult, setAnalysisResult] = useState<any>(null);
   const [analyzerSubTab, setAnalyzerSubTab] = useState<
-    "quant_engine" | "analysis" | "drawing" | "live_feed" | "pine_script"
+    "quant_engine" | "analysis" | "drawing" | "live_feed" | "pine_script" | "backtest"
   >("quant_engine");
   const [activeLevels, setActiveLevels] = useState<{
     entry: number;
@@ -1896,6 +1898,19 @@ function QuantWorkstation({
                   <span>Pine Script v5</span>
                 </button>
 
+                <button
+                  type="button"
+                  onClick={() => setAnalyzerSubTab("backtest")}
+                  className={`flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                    analyzerSubTab === "backtest"
+                      ? "bg-emerald-600 text-white"
+                      : "text-slate-700 hover:text-slate-900 hover:bg-[#DFE4EB]"
+                  }`}
+                >
+                  <BarChart3 className="h-3.5 w-3.5" />
+                  <span>Hit-Rate Simulator</span>
+                </button>
+
                 {(imagePreview || isMtfMode) && (
                   <button
                     type="button"
@@ -1943,6 +1958,7 @@ function QuantWorkstation({
                     onTradingStyleChange={handleTradingStyleChange}
                     aiAnalysisResult={analysisResult}
                     onEvaluationChange={(ev) => setLiveQuantEvaluation(ev)}
+                    onOpenBacktest={() => setAnalyzerSubTab("backtest")}
                     onSyncLevelsToWorkspace={(levels) => {
                       setActiveLevels(levels);
                       setActiveTab("calculator");
@@ -1953,6 +1969,17 @@ function QuantWorkstation({
 
               {/* PINE SCRIPT GENERATOR */}
               {analyzerSubTab === "pine_script" && <PineScriptGenerator />}
+
+              {/* BACKTEST & HIT-RATE SIMULATOR */}
+              {analyzerSubTab === "backtest" && (
+                <BacktestSimulatorPanel
+                  symbol={symbol}
+                  timeframe={timeframe}
+                  candles={candles}
+                  tradingStyle={tradingStyle}
+                  onTradingStyleChange={handleTradingStyleChange}
+                />
+              )}
 
               {/* INTERACTIVE CHART MARKUP CANVAS */}
               {analyzerSubTab === "drawing" && (
