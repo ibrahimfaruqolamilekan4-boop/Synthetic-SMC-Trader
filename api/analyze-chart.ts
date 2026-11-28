@@ -849,8 +849,14 @@ Respond strictly with a single valid raw JSON object (no markdown fences) matchi
     try {
       parsedResult = JSON.parse(responseText.trim());
     } catch {
-      const cleaned = responseText.replace(/```json/g, "").replace(/```/g, "").trim();
-      parsedResult = JSON.parse(cleaned);
+      const cleaned = responseText.replace(/```json/gi, "").replace(/```/g, "").trim();
+      const firstBrace = cleaned.indexOf("{");
+      const lastBrace = cleaned.lastIndexOf("}");
+      if (firstBrace !== -1 && lastBrace !== -1) {
+        parsedResult = JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+      } else {
+        parsedResult = JSON.parse(cleaned);
+      }
     }
 
     parsedResult.engineMode = "HYBRID_AI_VISION";

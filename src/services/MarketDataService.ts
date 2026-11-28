@@ -202,6 +202,11 @@ export function getDerivSymbolName(ticker: string): string {
     DEX900: "DEX900UP",
     DEX1500: "DEX1500UP",
 
+    // Drift Switching Indices
+    DRIFT10: "1HZ10V",
+    DRIFT20: "1HZ25V",
+    DRIFT30: "1HZ30V",
+
     // Major & Minor Forex Pairs
     EURUSD: "frxEURUSD",
     GBPUSD: "frxGBPUSD",

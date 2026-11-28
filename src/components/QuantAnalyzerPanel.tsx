@@ -530,6 +530,67 @@ export const QuantAnalyzerPanel: React.FC<QuantAnalyzerPanelProps> = ({
         </div>
       )}
 
+      {/* TECHNICAL INDICATOR CONFLUENCE STRIP */}
+      {evaluation.indicatorConfluence && (
+        <div className="rounded-xl bg-[#F1F4F8] border border-slate-300 p-4 space-y-2.5 text-xs">
+          <div className="flex items-center justify-between border-b border-slate-300/80 pb-2">
+            <div className="flex items-center gap-2 font-bold text-slate-900">
+              <Activity className="h-4 w-4 text-emerald-600" />
+              <span>Technical Indicator Matrix (RSI 14 · EMA 20/50 · Dynamic Volatility)</span>
+            </div>
+            <span
+              className={`font-mono font-semibold px-2 py-0.5 rounded text-[11px] ${
+                evaluation.indicatorConfluence.emaTrend === "BULLISH_STACK"
+                  ? "bg-emerald-100 text-emerald-800"
+                  : evaluation.indicatorConfluence.emaTrend === "BEARISH_STACK"
+                  ? "bg-rose-100 text-rose-800"
+                  : "bg-slate-200 text-slate-700"
+              }`}
+            >
+              {evaluation.indicatorConfluence.emaTrend === "BULLISH_STACK"
+                ? "Bullish Trend Stack"
+                : evaluation.indicatorConfluence.emaTrend === "BEARISH_STACK"
+                ? "Bearish Trend Stack"
+                : "Consolidating / Mixed EMAs"}
+            </span>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono tabular-nums">
+            <div className="p-2.5 rounded-lg bg-[#E8ECF2] border border-slate-300/80">
+              <span className="text-slate-500 font-sans block text-[11px]">RSI (14)</span>
+              <span
+                className={`font-bold text-sm block mt-0.5 ${
+                  evaluation.indicatorConfluence.rsiRegime === "OVERSOLD"
+                    ? "text-emerald-700"
+                    : evaluation.indicatorConfluence.rsiRegime === "OVERBOUGHT"
+                    ? "text-rose-600"
+                    : "text-slate-800"
+                }`}
+              >
+                {evaluation.indicatorConfluence.rsi14} ({evaluation.indicatorConfluence.rsiRegime})
+              </span>
+            </div>
+            <div className="p-2.5 rounded-lg bg-[#E8ECF2] border border-slate-300/80">
+              <span className="text-slate-500 font-sans block text-[11px]">Fast EMA (20)</span>
+              <span className="font-bold text-sm text-slate-900 block mt-0.5">
+                {formatPrice(evaluation.indicatorConfluence.ema20, symbol)}
+              </span>
+            </div>
+            <div className="p-2.5 rounded-lg bg-[#E8ECF2] border border-slate-300/80">
+              <span className="text-slate-500 font-sans block text-[11px]">Trend EMA (50)</span>
+              <span className="font-bold text-sm text-slate-900 block mt-0.5">
+                {formatPrice(evaluation.indicatorConfluence.ema50, symbol)}
+              </span>
+            </div>
+            <div className="p-2.5 rounded-lg bg-[#E8ECF2] border border-slate-300/80">
+              <span className="text-slate-500 font-sans block text-[11px]">ATR Volatility</span>
+              <span className="font-bold text-sm text-emerald-700 block mt-0.5">
+                {evaluation.indicatorConfluence.volatilityAtrPct}% of price
+              </span>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* 5-POINT SETUP CHECKLIST GRID */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {evaluation.modules.map((mod, idx) => {
