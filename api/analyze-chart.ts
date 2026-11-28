@@ -1,5 +1,6 @@
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { getAssetPlaybook } from "./_lib/playbooks.js";
+import { buildScholarCanonPrompt } from "./_lib/tradingCanon.js";
 
 type TradingStyle = "SCALP" | "NORMAL";
 
@@ -760,6 +761,7 @@ CRITICAL TONE & STYLE RULES (READ CAREFULLY):
 3. ${styleRules}
 4. ALWAYS populate BOTH "scalpPlan" AND "normalPlan" with exact numbers grounded in the live price (${currentPrice || quantContext?.livePrice || "chart scale"}) and the provided live market data, while "tradeSetup" matches the user's selected mode (${tradingStyle}). NEVER invent random prices far from the live price.
 5. Current New York Time: ${nyTimeStr}. Session: ${killZoneName}.
+${buildScholarCanonPrompt("ANALYZER")}
 ${playbookBlock}
 ${reinforcementPrompt}
 ${quantBlock}
