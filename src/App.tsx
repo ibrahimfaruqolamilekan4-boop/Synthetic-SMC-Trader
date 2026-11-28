@@ -58,6 +58,8 @@ import { LandingPage } from "./components/LandingPage";
 import { PWAInstallBanner } from "./components/PWAInstallBanner";
 import { QuantAnalyzerPanel } from "./components/QuantAnalyzerPanel";
 import { VisionReportView } from "./components/VisionReportView";
+import { PriceActionAlertBanner } from "./components/PriceActionAlertDrawer";
+import { priceActionAlertEngine } from "./services/PriceActionAlertEngine";
 import { MarketDataProvider } from "./context/MarketDataContext";
 import { useFirebase } from "./contexts/FirebaseContext";
 import { cacheChartStateToSW } from "./lib/usePWAInstall";
@@ -297,6 +299,13 @@ function QuantWorkstation({
     useMarketData(symbol, timeframe);
   const [liveQuantEvaluation, setLiveQuantEvaluation] = useState<QuantitativeEvaluation | null>(null);
   const [liveDivergences, setLiveDivergences] = useState<DivergenceInfo[]>([]);
+
+  // Hook live market ticks into the dedicated PriceActionAlertEngine
+  useEffect(() => {
+    if (latestCandle && liveQuantEvaluation) {
+      priceActionAlertEngine.evaluateTick(latestCandle, symbol, timeframe, liveQuantEvaluation);
+    }
+  }, [latestCandle, symbol, timeframe, liveQuantEvaluation]);
 
   const navigateToDashboard = () => {
     setCurrentRoute("dashboard");
@@ -1906,6 +1915,9 @@ function QuantWorkstation({
               {/* UNIFIED WORKSPACE: LIVE INTERACTIVE SMC CHART + 5-MODULE QUANT ENGINE */}
               {(analyzerSubTab === "quant_engine" || analyzerSubTab === "live_feed") && (
                 <div className="space-y-5">
+                  {/* Live Price-Action Alert Engine Notifications */}
+                  <PriceActionAlertBanner />
+
                   <LiveTradingViewChart
                     symbol={symbol}
                     timeframe={timeframe}
