@@ -185,7 +185,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLaunchDashboard }) =
                 <button
                   type="button"
                   onClick={() => onLaunchDashboard(activePreviewSymbol)}
-                  className="px-6 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-all flex items-center gap-2 cursor-pointer whitespace-nowrap shadow-[0_0_24px_rgba(16,185,129,0.3)]"
+                  className="px-6 py-3.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm transition-colors flex items-center gap-2 cursor-pointer whitespace-nowrap shadow-sm"
                 >
                   <Terminal className="h-4 w-4" />
                   <span>Proceed to Dashboard</span>
@@ -203,21 +203,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLaunchDashboard }) =
               <div className="pt-5 border-t border-slate-300 grid grid-cols-3 gap-4 text-xs">
                 <div>
                   <span className="font-mono text-xl font-bold text-slate-900 block tabular-nums">
-                    500 Bars
+                    3 Markets
                   </span>
-                  <span className="text-slate-600">Live &amp; Backtest Depth</span>
+                  <span className="text-slate-600">Forex, Synthetics &amp; Perps</span>
                 </div>
                 <div>
                   <span className="font-mono text-xl font-bold text-emerald-700 block tabular-nums">
-                    8 Classics
+                    0.705 OTE
                   </span>
-                  <span className="text-slate-600">Scholar AI Canon Enforced</span>
+                  <span className="text-slate-600">Discount &amp; Premium Gate</span>
                 </div>
                 <div>
                   <span className="font-mono text-xl font-bold text-slate-900 block tabular-nums">
-                    1-Click
+                    ≥ 1:2.5 R:R
                   </span>
-                  <span className="text-slate-600">Webhook &amp; Live Alerts</span>
+                  <span className="text-slate-600">ATR-Buffered Execution</span>
                 </div>
               </div>
             </div>

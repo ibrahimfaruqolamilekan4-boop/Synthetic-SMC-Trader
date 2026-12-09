@@ -1,5 +1,4 @@
 import { GoogleGenAI } from "@google/genai";
-import { buildScholarCanonPrompt } from "./_lib/tradingCanon.js";
 
 function getGeminiClient(customKey?: string): GoogleGenAI {
   const rawKey = customKey || process.env.GEMINI_API_KEY || process.env.VITE_GEMINI_API_KEY;
@@ -83,7 +82,7 @@ Respond strictly as raw valid JSON with this exact shape:
           contents: prompt,
           config: {
             systemInstruction:
-              `You are a direct, encouraging retail trading coach helping an everyday trader learn from their own closed trades and build a personal rulebook.\n${buildScholarCanonPrompt("COACH")}`,
+              "You are a direct, encouraging retail trading coach helping an everyday trader learn from their own closed trades and build a personal rulebook.",
             responseMimeType: "application/json",
           },
         });

@@ -1,5 +1,4 @@
 import { GoogleGenAI } from "@google/genai";
-import { buildScholarCanonPrompt } from "./_lib/tradingCanon.js";
 
 function getGeminiClient(customKey?: string): GoogleGenAI {
   const rawKey =
@@ -113,7 +112,6 @@ export default async function handler(req: any, res: any) {
 
 Speak in clear, simple trading language — avoid heavy institutional bank jargon. Focus on practical entry zones, Stop Loss protection, realistic Take Profits, and simple risk management (0.5%–1% risk per trade).
 Active market on screen: ${activeSymbol ? `${activeSymbol.name} (${activeSymbol.ticker})` : "General"}.
-${buildScholarCanonPrompt("COACH")}
 `;
 
     if (educationalMode) {
